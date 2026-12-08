@@ -44,7 +44,7 @@ Your configured workspace is the **agent workspace**. In the WebUI, you can also
 
 | What | Comes from |
 |---|---|
-| Project instructions (`AGENTS.md`) | The selected project folder |
+| Project instructions (`NANOBOT.md`) | The selected project folder |
 | Agent personality and user profile (`SOUL.md`, `USER.md`) | The agent workspace |
 | Long-term memory and custom skills (`memory/`, `skills/`) | The agent workspace |
 | Relative file paths and shell commands | The selected project folder |

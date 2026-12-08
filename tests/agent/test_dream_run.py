@@ -45,7 +45,7 @@ async def test_one_dream_reads_full_pages_and_defers_new_history(tmp_path):
     store.write_soul(markers[0])
     store.write_user(markers[1])
     store.write_memory(markers[2])
-    (tmp_path / "AGENTS.md").write_text(markers[3], encoding="utf-8")
+    (tmp_path / "NANOBOT.md").write_text(markers[3], encoding="utf-8")
     store.git.init()
     checkpoints = ["Project knowledge. " * 3000 + f"TAIL-{i}" for i in range(3)]
     for checkpoint in checkpoints:
@@ -189,3 +189,27 @@ async def test_overlapping_manual_and_periodic_runs_do_not_repeat_history(tmp_pa
     assert all(outcome.error is None for outcome in outcomes)
     assert [outcome.had_input for outcome in outcomes] == [True, False]
     assert store.get_last_dream_cursor() == 1
+
+
+@pytest.mark.asyncio
+async def test_reenabled_dream_reads_only_new_journal_entries(tmp_path):
+    store = MemoryStore(tmp_path)
+    store.append_history("Before disabling")
+    store.configure_dream(False)
+    skipped = store.append_history("While disabled")
+    assert store.get_last_dream_cursor() == skipped
+    assert store.build_dream_prompt() is None
+
+    resumed = MemoryStore(tmp_path)
+    resumed.configure_dream(True)
+    new_cursor = resumed.append_history("After enabling")
+    process = AsyncMock(return_value=response())
+    result = await run_dream(loop_for(resumed, process), commit_prefix="dream: test")
+
+    assert result.had_input
+    assert resumed.get_last_dream_cursor() == new_cursor
+    prompt = process.await_args.args[0]
+    assert "After enabling" in resumed.history_file.read_text(encoding="utf-8")
+    assert "While disabled" in resumed.history_file.read_text(encoding="utf-8")
+    assert f"{skipped} < cursor <= {new_cursor}" in prompt
+    assert resumed.build_dream_prompt() is None

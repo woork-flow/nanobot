@@ -125,7 +125,7 @@ Selecting a project folder sets the working directory for files and shell comman
 
 | Selected project provides | Agent workspace continues to provide |
 |---|---|
-| Project `AGENTS.md` | `SOUL.md` and `USER.md` |
+| Project `NANOBOT.md` | `SOUL.md` and `USER.md` |
 | Relative file paths and shell working directory | Long-term memory (`memory/`) |
 | The read/write boundary in **Restricted** mode | Custom skills (`skills/`) and instance state |
 

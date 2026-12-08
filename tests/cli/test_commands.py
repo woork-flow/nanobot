@@ -398,11 +398,11 @@ def test_gateway_runtime_helpers_proactive_metadata_and_dream_cursor(tmp_path: P
     store = MemoryStore(tmp_path)
     store.append_history("first")
     store.append_history("second")
-    cli_gateway_runtime._advance_dream_cursor_if_behind(store)
+    store.configure_dream(False)
     assert store.get_last_dream_cursor() == 2
 
     store.set_last_dream_cursor(10)
-    cli_gateway_runtime._advance_dream_cursor_if_behind(store)
+    store.configure_dream(False)
     assert store.get_last_dream_cursor() == 10
 
 
@@ -536,7 +536,7 @@ def test_onboard_config_and_workspace_lifecycle(tmp_path: Path, monkeypatch) -> 
         assert "Created workspace" in result.stdout
         assert "✓ nanobot is ready. Run: nanobot webui" in result.stdout
         assert config_file.exists()
-        assert (workspace_dir / "AGENTS.md").exists()
+        assert (workspace_dir / "NANOBOT.md").exists()
         assert (workspace_dir / "memory" / "MEMORY.md").exists()
         assert mock_ws.call_args.args == (Config().workspace_path,)
 
@@ -554,7 +554,7 @@ def test_onboard_config_and_workspace_lifecycle(tmp_path: Path, monkeypatch) -> 
             assert "existing values preserved" in result.stdout
             assert json.loads(config_file.read_text(encoding="utf-8"))["gateway"]["port"] == 18888
             assert workspace_dir.exists()
-            assert (workspace_dir / "AGENTS.md").exists()
+            assert (workspace_dir / "NANOBOT.md").exists()
 
     # Existing config overwrite resets to defaults.
     with _onboard_paths(tmp_path / "overwrite", monkeypatch) as (config_file, workspace_dir, _):
@@ -573,8 +573,8 @@ def test_onboard_config_and_workspace_lifecycle(tmp_path: Path, monkeypatch) -> 
         result = runner.invoke(app, ["onboard"], input="n\n")
         assert result.exit_code == 0
         assert "Created workspace" not in result.stdout
-        assert "Created AGENTS.md" in result.stdout
-        assert (workspace_dir / "AGENTS.md").exists()
+        assert "Created NANOBOT.md" in result.stdout
+        assert (workspace_dir / "NANOBOT.md").exists()
 
 
 def test_onboard_wizard_and_explicit_paths(tmp_path: Path, monkeypatch) -> None:
@@ -613,7 +613,7 @@ def test_onboard_wizard_and_explicit_paths(tmp_path: Path, monkeypatch) -> None:
         assert result.exit_code == 0
         saved = Config.model_validate(json.loads(config_path.read_text(encoding="utf-8")))
         assert saved.workspace_path == workspace_path
-        assert (workspace_path / "AGENTS.md").exists()
+        assert (workspace_path / "NANOBOT.md").exists()
         compact_output = _strip_ansi(result.stdout).replace("\n", "")
         resolved_config = str(config_path.resolve())
         assert resolved_config in compact_output

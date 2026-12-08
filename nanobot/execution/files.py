@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, BinaryIO
 
 from nanobot.config.paths import (
     DREAM_CURSOR_PATH,
+    DREAM_POLICY_PATH,
     MEMORY_CURSOR_PATH,
     MEMORY_JOURNAL_PATH,
     get_media_dir,
@@ -564,7 +565,7 @@ class WorkspaceFiles:
             raise WorkspaceBoundaryError("This path is read-only to file tools in this session.")
         if self._workspace is not None:
             agent_workspace = resolve_path(self._workspace)
-            for relative_path in (MEMORY_JOURNAL_PATH, MEMORY_CURSOR_PATH, DREAM_CURSOR_PATH):
+            for relative_path in (MEMORY_JOURNAL_PATH, MEMORY_CURSOR_PATH, DREAM_CURSOR_PATH, DREAM_POLICY_PATH):
                 state_path = agent_workspace / relative_path
                 if target == state_path or target == state_path.resolve():
                     raise WorkspaceBoundaryError(

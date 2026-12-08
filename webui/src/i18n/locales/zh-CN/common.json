@@ -526,7 +526,7 @@
         },
         "agents_defaults_dream_enabled": {
           "label": "记忆整理",
-          "help": "自动整理记忆；关闭后仍可用已有记忆\n\n自动整理对话中的有用信息。关闭后停止整理，已有记忆仍可使用。"
+          "help": "控制定时和手动记忆整理。关闭后仍可使用已有记忆。"
         },
         "gateway_heartbeat_enabled": {
           "label": "心跳任务",

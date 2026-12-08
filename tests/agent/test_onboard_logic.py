@@ -180,14 +180,14 @@ class TestSyncWorkspaceTemplatesAndCatalogInfo:
         assert (fresh / "prompts" / "README.md").exists()
         assert not (fresh / "prompts" / "dream.md").exists()
 
-        # Existing AGENTS.md and TOOLS.md are preserved without overwriting.
+        # Existing NANOBOT.md and TOOLS.md are preserved without overwriting.
         existing = tmp_path / "existing_workspace"
         existing.mkdir(parents=True)
-        (existing / "AGENTS.md").write_text("existing content", encoding="utf-8")
+        (existing / "NANOBOT.md").write_text("existing content", encoding="utf-8")
         tools_path = existing / "TOOLS.md"
         tools_path.write_text("custom tool notes", encoding="utf-8")
         sync_workspace_templates(existing, silent=True)
-        assert (existing / "AGENTS.md").read_text(encoding="utf-8") == "existing content"
+        assert (existing / "NANOBOT.md").read_text(encoding="utf-8") == "existing content"
         assert tools_path.read_text(encoding="utf-8") == "custom tool notes"
 
     def test_provider_and_channel_metadata(self, monkeypatch):

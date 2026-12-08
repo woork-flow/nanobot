@@ -11,14 +11,19 @@ import re
 import threading
 import weakref
 from contextlib import suppress
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Iterator, cast
 from uuid import uuid4
 
 from loguru import logger
 
-from nanobot.config.paths import DREAM_CURSOR_PATH, MEMORY_CURSOR_PATH, MEMORY_JOURNAL_PATH
+from nanobot.config.paths import (
+    DREAM_CURSOR_PATH,
+    DREAM_POLICY_PATH,
+    MEMORY_CURSOR_PATH,
+    MEMORY_JOURNAL_PATH,
+)
 from nanobot.events import NO_EVENTS, CompactionReason, ContextCompactionEvent, EventSink
 from nanobot.llm_usage.context import llm_usage_source
 from nanobot.providers.base import ProviderConversationState, RetryBudget
@@ -71,6 +76,9 @@ class MemoryStore:
         self.user_file = workspace / "USER.md"
         self._cursor_file = workspace / MEMORY_CURSOR_PATH
         self._dream_cursor_file = workspace / DREAM_CURSOR_PATH
+        self._dream_policy_file = workspace / DREAM_POLICY_PATH
+        self._dream_enabled = True
+        self.dream_resume_after: datetime | None = None
         self._corruption_logged = False
         self._malformed_entry_logged = False
         self._oversize_logged = False
@@ -262,6 +270,51 @@ class MemoryStore:
             content = truncate_text(content, limit)
         return content
 
+    def configure_dream(self, enabled: bool) -> None:
+        """Set Dream policy at runtime startup and preserve the journal boundary."""
+        with self._append_lock:
+            self._dream_enabled = enabled
+            previous = self.read_file(self._dream_policy_file).strip()
+            if not enabled or previous == "disabled":
+                latest = self.get_latest_cursor()
+                if self.get_last_dream_cursor() < latest:
+                    self.set_last_dream_cursor(latest)
+                boundary = datetime.now(timezone.utc).isoformat() if enabled else "disabled"
+                if boundary != previous:
+                    atomic_write_lines(self._dream_policy_file, (boundary,))
+                previous = boundary
+            self.dream_resume_after = datetime.fromisoformat(previous) if enabled and previous else None
+
+    def _after_dream_resume(self, message: dict[str, Any]) -> bool:
+        cutoff = self.dream_resume_after
+        if cutoff is None:
+            return True
+        try:
+            timestamp = datetime.fromisoformat(message["timestamp"])
+        except (KeyError, TypeError, ValueError):
+            return False
+        return timestamp.astimezone(timezone.utc) > cutoff
+
+    def dream_accepts_checkpoint(self, session: Session) -> bool:
+        """A cumulative checkpoint may carry facts from the session's old prefix."""
+        return self.dream_resume_after is None or all(
+            self._after_dream_resume(message) for message in session.messages
+            if not message.get("_command") and not is_summary_checkpoint(message)
+        )
+
+    def append_post_resume_dialogue(self, session_key: str, messages: list[dict[str, Any]]) -> None:
+        """Journal new dialogue without copying an earlier cumulative checkpoint."""
+        session = Session(key=session_key, messages=[m for m in messages if self._after_dream_resume(m)])
+        history = session.get_text_history(include_runtime_context=False)
+        lines = [
+            f"{message['role'].title()}: {message['content']}"
+            for message in history
+            if message.get("role") in {"user", "assistant"} and isinstance(message.get("content"), str)
+            and message["content"].strip()
+        ]
+        if lines:
+            self.append_history("\n".join(lines), session_key=session_key)
+
     def append_history(
         self,
         entry: str,
@@ -293,13 +346,19 @@ class MemoryStore:
         # Cursor allocation and the append must be atomic: concurrent writers
         # could otherwise read the same current cursor and emit duplicates.
         with self._append_lock:
-            cursor = self._next_cursor()
+            cursor = max(self._next_cursor(), self.get_last_dream_cursor() + 1)
             record = {"cursor": cursor, "timestamp": ts, "content": content}
             if session_key:
                 record["session_key"] = session_key
+            if not self._dream_enabled:
+                # Reserve the cursor before appending so a restart cannot expose
+                # this entry to Dream or reuse its skipped cursor for new input.
+                self._cursor_file.write_text(str(cursor), encoding="utf-8")
+                self.set_last_dream_cursor(cursor)
             with open(self.history_file, "a", encoding="utf-8") as f:
                 f.write(json.dumps(record, ensure_ascii=False) + "\n")
-            self._cursor_file.write_text(str(cursor), encoding="utf-8")
+            if self._dream_enabled:
+                self._cursor_file.write_text(str(cursor), encoding="utf-8")
         return cursor
 
     @staticmethod
@@ -462,7 +521,7 @@ class MemoryStore:
         return 0
 
     def set_last_dream_cursor(self, cursor: int) -> None:
-        self._dream_cursor_file.write_text(str(cursor), encoding="utf-8")
+        atomic_write_lines(self._dream_cursor_file, (str(cursor),))
 
     def get_latest_cursor(self) -> int:
         return max(self._next_cursor() - 1, 0)
@@ -506,6 +565,8 @@ class MemoryStore:
         Appends preserve these read_file line numbers. Dream is serialized, and
         history compaction runs only after the task finishes reading its range.
         """
+        if not self._dream_enabled:
+            return None
         since_cursor = self.get_last_dream_cursor()
         with self._append_lock:
             pending = [
@@ -846,14 +907,19 @@ class MemoryArchiver:
             workspace=workspace,
         )
         tools = self._get_tool_definitions()
-        return await self.archive(
+        journal_checkpoint = self.store.dream_accepts_checkpoint(session)
+        summary = await self.archive(
             messages,
             runtime=runtime,
             session_key=session.key,
             history=history_messages,
             request_tools=tools,
             input_token_budget=input_token_budget,
+            persist=journal_checkpoint,
         )
+        if summary and summary != "(nothing)" and not journal_checkpoint:
+            self.store.append_post_resume_dialogue(session.key, messages)
+        return summary
 
 
 class Consolidator:
@@ -908,6 +974,11 @@ class Consolidator:
         if not source_messages:
             return None
 
+        journal_session = None
+        if persist and self.store.dream_resume_after is not None:
+            session = await self.sessions.state.read(session_key)
+            if session is not None and not self.store.dream_accepts_checkpoint(session):
+                journal_session = session
         max_output_tokens = max(0, runtime.generation.max_tokens)
         input_token_budget = runtime.context_window_tokens - max_output_tokens
         summary = await self.archiver.archive(
@@ -920,8 +991,10 @@ class Consolidator:
             input_token_budget=input_token_budget,
             measured_prefix=measured_prefix,
             provider_state=provider_state,
-            persist=persist,
+            persist=persist and journal_session is None,
         )
+        if summary and summary != "(nothing)" and journal_session is not None:
+            self.store.append_post_resume_dialogue(session_key, journal_session.messages[journal_session.last_archived:])
         if summary is None:
             return None
         return await asyncio.to_thread(truncate_text_to_tokens, summary, max(1, max_output_tokens))

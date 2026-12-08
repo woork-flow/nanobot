@@ -20,4 +20,11 @@ describe("command receipts", () => {
   it("uses the same command spelling for the localized goal menu and the server", () => {
     expect(commandLabel("/cancel_goal", "title", "zh-CN")).toBe("取消目标");
   });
+
+  it("reads the workspace command labels and the disabled Dream receipt from the gateway catalog", () => {
+    expect(commandLabel("/git", "title", "zh-CN")).toBe("Git 同步");
+    expect(commandLabel("/read", "title", "zh-CN")).toBe("读取 Markdown 文件");
+    const reply = renderCommandResult({ command: "/dream", parts: [{ key: "dream.disabled", values: {} }] }, "zh-CN");
+    expect(reply).toContain("agents.defaults.dream.enabled = false");
+  });
 });

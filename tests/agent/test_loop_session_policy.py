@@ -62,7 +62,7 @@ async def test_transient_session_isolation_tools_and_file_access(tmp_path) -> No
     loop.context.memory.write_memory("private durable memory")
     (case1 / "SOUL.md").write_text("private agent profile", encoding="utf-8")
     (case1 / "USER.md").write_text("private user profile", encoding="utf-8")
-    (case1 / "AGENTS.md").write_text("shared project guidance", encoding="utf-8")
+    (case1 / "NANOBOT.md").write_text("shared project guidance", encoding="utf-8")
     helper = case1 / "skills" / "helper" / "SKILL.md"
     helper.parent.mkdir(parents=True)
     helper.write_text("---\nname: helper\ndescription: Project helper\n---\nProject helper procedure", encoding="utf-8")

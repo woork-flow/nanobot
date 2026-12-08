@@ -1154,8 +1154,8 @@ class TestCompactIdleSession:
         # 2. Reuses real prefix for WebUI session workspace scope
         project = tmp_path / "project"
         project.mkdir()
-        (tmp_path / "AGENTS.md").write_text("GLOBAL_WORKSPACE_MARKER", encoding="utf-8")
-        (project / "AGENTS.md").write_text("PROJECT_WORKSPACE_MARKER", encoding="utf-8")
+        (tmp_path / "NANOBOT.md").write_text("GLOBAL_WORKSPACE_MARKER", encoding="utf-8")
+        (project / "NANOBOT.md").write_text("PROJECT_WORKSPACE_MARKER", encoding="utf-8")
         mock_provider.chat_stream_with_retry.reset_mock()
         mock_provider.chat_stream_with_retry.return_value = LLMResponse(
             content="Summary.", finish_reason="stop",
@@ -1190,3 +1190,36 @@ class TestCompactIdleSession:
             assert "GLOBAL_WORKSPACE_MARKER" not in system
         finally:
             await ws_loop.aclose()
+
+
+@pytest.mark.asyncio
+async def test_archiving_disabled_period_after_restart_journals_only_new_dialogue(tmp_path, mock_provider, runtime):
+    consolidator, store = _make_consolidator(tmp_path)
+    store.configure_dream(False)
+    session = Session(key="test:disabled")
+    session.add_message("user", "An earlier conversation")
+
+    consolidator, store = _make_consolidator(tmp_path)
+    store.configure_dream(True)
+    session.add_message("user", "A new conversation")
+    runtime = replace(runtime, context_window_tokens=128_000)
+    mock_provider.chat_stream_with_retry.return_value = LLMResponse(content="Mixed archive checkpoint")
+    result = await consolidator.archive_session(session, archive_end=len(session.messages), runtime=runtime)
+
+    assert result == "Mixed archive checkpoint"
+    session.commit_summary_checkpoint(result)
+    session.add_message("user", "Another new message")
+    consolidator.sessions.state.read = AsyncMock(return_value=session)
+    mock_provider.chat_stream_with_retry.return_value = LLMResponse(content="Cumulative summary with older context")
+    result = await consolidator.summarize_transcript(
+        session.get_text_history(), "Mixed archive checkpoint", runtime=runtime, session_key=session.key, tools=[],
+    )
+    assert result == "Cumulative summary with older context"
+
+    fresh = Session(key="test:enabled")
+    fresh.add_message("user", "Only new information")
+    mock_provider.chat_stream_with_retry.return_value = LLMResponse(content="New archive checkpoint")
+    await consolidator.archive_session(fresh, archive_end=1, runtime=runtime)
+    assert [entry["content"] for entry in store.read_unprocessed_history(0)] == [
+        "User: A new conversation", "User: Another new message", "New archive checkpoint",
+    ]

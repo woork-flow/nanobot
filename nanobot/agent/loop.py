@@ -311,6 +311,8 @@ class AgentLoop:
         self.settings_store = SettingsStore.from_defaults(settings, restart_mode=restart_mode)
         self._runtime_model_publisher = runtime_model_publisher
         self.context = context_builder
+        self.dream_enabled = settings.dream.enabled
+        self.context.memory.configure_dream(self.dream_enabled)
         self.workspace = context_builder.workspace
         self.runtime_resolver = runtime_resolver
         self.tools_config = tools_config

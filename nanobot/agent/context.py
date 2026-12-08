@@ -81,8 +81,8 @@ class TranscriptInput:
 class ContextBuilder:
     """Builds the context (system prompt + messages) for the agent."""
 
-    BOOTSTRAP_FILES = ["AGENTS.md", "SOUL.md", "USER.md"]
-    _SKIPPABLE_DEFAULTS = {"AGENTS.md", "USER.md"}
+    BOOTSTRAP_FILES = ["NANOBOT.md", "SOUL.md", "USER.md"]
+    _SKIPPABLE_DEFAULTS = {"NANOBOT.md", "USER.md"}
     _MEMORY_SKILLS = frozenset({"memory"})
 
     def __init__(
@@ -196,7 +196,7 @@ class ContextBuilder:
 
     def _load_bootstrap_files(self, workspace: Path | None = None, *, include_memory: bool = True) -> str:
         parts: list[str] = []
-        sources = [("AGENTS.md", workspace or self.workspace)]
+        sources = [("NANOBOT.md", workspace or self.workspace)]
         if include_memory:
             sources.extend([("SOUL.md", self.workspace), ("USER.md", self.workspace)])
 

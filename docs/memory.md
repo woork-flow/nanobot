@@ -93,7 +93,7 @@ Edit `workspace/prompts/dream.md` in plain Markdown. Dream follows your guide au
 
 ## Configuration
 
-Turn Dream on or off in **Settings → Capabilities → Memory consolidation**. Dream runs automatically while `nanobot gateway` is running.
+Turn Dream on or off in **Settings → Capabilities → Memory consolidation**, then restart the gateway to apply the setting. Disabling Dream removes its schedule, turns off all four `/dream` commands, and skips disabled-period history for later Dream runs. Session compaction, existing long-term memory, and explicit user requests to update memory remain available.
 
 To change how often Dream runs or pick a dedicated model preset for it, configure `agents.defaults.dream` in `~/.nanobot/config.json`:
 
@@ -116,7 +116,7 @@ To change how often Dream runs or pick a dedicated model preset for it, configur
 
 | Field | Meaning |
 |---|---|
-| `enabled` | Turn periodic Dream consolidation on or off |
+| `enabled` | Enable scheduled Dream and the `/dream` commands |
 | `intervalH` | How often Dream runs, in hours |
 | `cron` | Optional cron expression override (takes precedence over `intervalH`, e.g. `"0 */4 * * *"`) |
 | `modelOverride` | Optional named model preset from `modelPresets` to use for Dream |

@@ -303,7 +303,7 @@ def test_two_home_webuis_open_and_stop_independently(tmp_path: Path, monkeypatch
             inspected = cli(homes[1], "status")
             assert inspected.returncode == 0 and str(custom) in inspected.stdout and str(workspace) in inspected.stdout
             # A cold launch from the home alone must still use both overrides.
-            marker = workspace / "AGENTS.md"
+            marker = workspace / "NANOBOT.md"
             marker.unlink()
             cold = cli(homes[1], *launch)
             assert cold.returncode == 0, cold.stderr
@@ -432,6 +432,7 @@ async def test_gateway_webui_bootstrap_message_and_thread_hydration(tmp_path: Pa
     gateway_port = _free_port()
     workspace = tmp_path / "workspace"
     workspace.mkdir()
+    (workspace / "NANOBOT.md").write_text("# Project instructions", encoding="utf-8")
     config_path = tmp_path / "config.json"
     log_path = tmp_path / "gateway.log"
     _write_smoke_config(
@@ -493,6 +494,26 @@ async def test_gateway_webui_bootstrap_message_and_thread_hydration(tmp_path: Pa
             assert "/model [preset]" in help_reply["text"] and "/dream-prompt [init]" in help_reply["text"]
             assert not any(row.startswith("/skill ") for row in help_reply["text"].splitlines())
             assert help_reply["render_as"] == "text"
+            await _recv_until(ws, "turn_end")
+
+            assert "/git [message]" in help_reply["text"]
+            assert "/read <filename>" in help_reply["text"]
+            await ws.send(json.dumps({
+                "type": "message", "chat_id": chat_id, "content": "/read NANOBOT.md", "webui": True,
+                "turn_id": "read-turn",
+            }))
+            note = await _recv_until(ws, "message")
+            assert "```markdown\n# Project instructions\n```" in note["text"]
+            assert note["turn_id"] == "read-turn"
+            await _recv_until(ws, "turn_end")
+
+            await ws.send(json.dumps({
+                "type": "message", "chat_id": chat_id, "content": "/dream-prompt init", "webui": True,
+                "turn_id": "disabled-dream-turn", "locale": "zh-CN",
+            }))
+            disabled = await _recv_until(ws, "message")
+            assert "agents.defaults.dream.enabled = false" in disabled["text"]
+            assert not (workspace / "prompts" / "dream.md").exists()
             await _recv_until(ws, "turn_end")
 
             await ws.send(json.dumps({

@@ -84,12 +84,16 @@ def test_workspace_templates_execution_rules_and_memory_injection(tmp_path, monk
     assert "clear user request" in prompt
     assert "execution and verification" in prompt
     assert "Ask for confirmation when an irreversible action requires it" in prompt
-    assert "## AGENTS.md" not in prompt
+    assert "## NANOBOT.md" not in prompt
     assert "## USER.md" not in prompt
     assert "8281248569" not in prompt
     assert "(your name)" not in prompt
     assert "# Long-term Memory" not in prompt
     assert "This file is automatically updated by nanobot" not in prompt
+    assert "when the user explicitly requests a memory change" in prompt
+    assert "when the user explicitly requests a memory change" not in ContextBuilder(fresh).build_system_prompt(
+        include_memory=False,
+    )
 
     # 2. Execution rules override legacy SOUL.md without mutating the file
     legacy_ws = _make_workspace(tmp_path, "legacy_soul")
@@ -139,7 +143,7 @@ def test_scheduling_channel_format_and_memory_skill_contracts(tmp_path) -> None:
     )
     for legacy_workspace in (False, True):
         workspace = _make_workspace(tmp_path, f"sched_{legacy_workspace}")
-        agents_path = workspace / "AGENTS.md"
+        agents_path = workspace / "NANOBOT.md"
         if legacy_workspace:
             agents_path.write_text(
                 f"# Workspace rules\nReply in Chinese.\n{legacy_rule}\n", encoding="utf-8"
@@ -157,7 +161,7 @@ def test_scheduling_channel_format_and_memory_skill_contracts(tmp_path) -> None:
             assert system.index(legacy_rule) < system.index("## Scheduling")
             assert "Do not substitute heartbeat for an explicit schedule" in system
         else:
-            assert "## AGENTS.md" not in system
+            assert "## NANOBOT.md" not in system
         assert "每天早上8点提醒我喝水" in messages[-1]["content"]
         assert builder.build_messages(history=[], current_message="Check issues when convenient")[0] == messages[0]
         assert agents_path.read_bytes() == original

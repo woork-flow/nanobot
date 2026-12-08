@@ -213,12 +213,6 @@ def _install_gateway_shutdown_handlers(
     return restore
 
 
-def _advance_dream_cursor_if_behind(memory: Any) -> None:
-    latest = memory.get_latest_cursor()
-    if memory.get_last_dream_cursor() < latest:
-        memory.set_last_dream_cursor(latest)
-
-
 _HEARTBEAT_PREAMBLE = (
     "[Your response will be delivered directly to the user's messaging app. "
     "Output ONLY the final user-facing message. Never reference internal "
@@ -658,6 +652,8 @@ def _run_claimed_gateway(
 
         # Dream is an internal job — run directly, not through the agent loop.
         if job.name == "dream":
+            if not config.agents.defaults.dream.enabled:
+                return None
             from nanobot.agent.dream import run_dream
 
             result = await run_dream(agent, commit_prefix="dream: periodic memory consolidation")
@@ -931,8 +927,6 @@ def _run_claimed_gateway(
         console.print(f"[green]✓[/green] Dream: {dream_cfg.describe_schedule()}")
     else:
         console.print("[yellow]○[/yellow] Dream: disabled")
-        # Cursor repair must not depend on a healthy cron store.
-        _advance_dream_cursor_if_behind(agent.context.memory)
         cron.remove_system_job("dream")
 
     if hb_cfg.enabled:

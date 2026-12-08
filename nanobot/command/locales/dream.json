@@ -492,5 +492,18 @@
     "vi": "Không thể khôi phục thay đổi Dream `{sha}`.\n\nĐây có thể là phiên bản đầu tiên được lưu, không có trạng thái trước đó để khôi phục.",
     "id": "Perubahan Dream `{sha}` tidak dapat dipulihkan.\n\nIni mungkin versi pertama yang tersimpan sehingga tidak ada keadaan sebelumnya untuk dipulihkan.",
     "he": "לא ניתן היה לשחזר את השינוי `{sha}`.\n\nייתכן שזו הגרסה הראשונה שנשמרה, ולכן אין מצב קודם שאפשר לשחזר."
+  },
+  "dream.disabled": {
+    "en": "Dream is disabled by `agents.defaults.dream.enabled = false`. Enable it in settings and restart nanobot to use this command.",
+    "es": "Dream está desactivado por `agents.defaults.dream.enabled = false`. Actívalo en la configuración y reinicia nanobot para usar este comando.",
+    "fr": "Dream est désactivé par `agents.defaults.dream.enabled = false`. Activez-le dans les paramètres puis redémarrez nanobot pour utiliser cette commande.",
+    "he": "Dream מושבת בגלל `agents.defaults.dream.enabled = false`. כדי להשתמש בפקודה זו, הפעילו אותו בהגדרות והפעילו מחדש את nanobot.",
+    "id": "Dream dinonaktifkan oleh `agents.defaults.dream.enabled = false`. Aktifkan di pengaturan dan mulai ulang nanobot untuk menggunakan perintah ini.",
+    "ja": "`agents.defaults.dream.enabled = false` により Dream は無効です。このコマンドを使うには設定で有効にし、nanobot を再起動してください。",
+    "ko": "`agents.defaults.dream.enabled = false` 설정으로 Dream이 꺼져 있습니다. 이 명령을 사용하려면 설정에서 켠 뒤 nanobot을 다시 시작하세요.",
+    "pt-BR": "O Dream está desativado por `agents.defaults.dream.enabled = false`. Ative-o nas configurações e reinicie o nanobot para usar este comando.",
+    "vi": "Dream đang tắt do `agents.defaults.dream.enabled = false`. Hãy bật trong phần cài đặt rồi khởi động lại nanobot để dùng lệnh này.",
+    "zh-CN": "Dream 已被 `agents.defaults.dream.enabled = false` 禁用。请在设置中开启记忆整理并重启 nanobot 后再使用此命令。",
+    "zh-TW": "Dream 已被 `agents.defaults.dream.enabled = false` 停用。請在設定中開啟記憶整理並重新啟動 nanobot 後再使用此命令。"
   }
 }

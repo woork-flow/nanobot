@@ -8,6 +8,7 @@ from nanobot.utils.file_io import ensure_dir
 MEMORY_JOURNAL_PATH = Path("memory/history.jsonl")
 MEMORY_CURSOR_PATH = Path("memory/.cursor")
 DREAM_CURSOR_PATH = Path("memory/.dream_cursor")
+DREAM_POLICY_PATH = Path("memory/.dream_policy")
 
 
 def get_config_path() -> Path:

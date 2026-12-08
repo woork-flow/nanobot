@@ -64,22 +64,22 @@ class TestLoadBootstrapFiles:
 
         # Whitespace-only bootstrap file
         blank_dir = _subdir(tmp_path, "blank")
-        (blank_dir / "AGENTS.md").write_text("\n", encoding="utf-8")
+        (blank_dir / "NANOBOT.md").write_text("\n", encoding="utf-8")
         assert _builder(blank_dir)._load_bootstrap_files() == ""
 
-        # Single AGENTS.md
+        # Single NANOBOT.md
         single_dir = _subdir(tmp_path, "single")
-        (single_dir / "AGENTS.md").write_text("Be helpful.", encoding="utf-8")
+        (single_dir / "NANOBOT.md").write_text("Be helpful.", encoding="utf-8")
         single = _builder(single_dir)._load_bootstrap_files()
-        assert "## AGENTS.md" in single
+        assert "## NANOBOT.md" in single
         assert "Be helpful." in single
 
         # Multiple bootstrap files
         multi_dir = _subdir(tmp_path, "multi")
-        (multi_dir / "AGENTS.md").write_text("Rules.", encoding="utf-8")
+        (multi_dir / "NANOBOT.md").write_text("Rules.", encoding="utf-8")
         (multi_dir / "SOUL.md").write_text("Soul.", encoding="utf-8")
         multi = _builder(multi_dir)._load_bootstrap_files()
-        assert "## AGENTS.md" in multi
+        assert "## NANOBOT.md" in multi
         assert "## SOUL.md" in multi
         assert "Rules." in multi
         assert "Soul." in multi
@@ -95,23 +95,25 @@ class TestLoadBootstrapFiles:
         # Legacy TOOLS.md is not bootstrapped
         tools_dir = _subdir(tmp_path, "legacy-tools")
         (tools_dir / "TOOLS.md").write_text("workspace tool notes", encoding="utf-8")
+        (tools_dir / "AGENTS.md").write_text("other project instructions", encoding="utf-8")
         tools_result = _builder(tools_dir)._load_bootstrap_files()
         assert "TOOLS.md" not in tools_result
         assert "workspace tool notes" not in tools_result
+        assert "other project instructions" not in tools_result
 
         # UTF-8 content
         utf8_dir = _subdir(tmp_path, "utf8")
-        (utf8_dir / "AGENTS.md").write_text("用中文回复", encoding="utf-8")
+        (utf8_dir / "NANOBOT.md").write_text("用中文回复", encoding="utf-8")
         assert "用中文回复" in _builder(utf8_dir)._load_bootstrap_files()
 
     def test_selected_project_bootstrap_and_resident_memory(self, tmp_path):
-        # Selected project supplies only AGENTS.md; SOUL.md and USER.md stay global
+        # Selected project supplies only NANOBOT.md; SOUL.md and USER.md stay global
         agent_home = _subdir(tmp_path, "selected/agent-home")
         project = _subdir(tmp_path, "selected/project")
-        (agent_home / "AGENTS.md").write_text("global project rules", encoding="utf-8")
+        (agent_home / "NANOBOT.md").write_text("global project rules", encoding="utf-8")
         (agent_home / "SOUL.md").write_text("global soul", encoding="utf-8")
         (agent_home / "USER.md").write_text("global user", encoding="utf-8")
-        (project / "AGENTS.md").write_text("selected project rules", encoding="utf-8")
+        (project / "NANOBOT.md").write_text("selected project rules", encoding="utf-8")
         (project / "SOUL.md").write_text("project soul collision", encoding="utf-8")
         (project / "USER.md").write_text("project user collision", encoding="utf-8")
 
@@ -123,10 +125,10 @@ class TestLoadBootstrapFiles:
         assert "project soul collision" not in selected
         assert "project user collision" not in selected
 
-        # Selected project without AGENTS.md does not fall back to agent_home AGENTS.md
+        # Selected project without NANOBOT.md does not fall back to agent_home NANOBOT.md
         no_agents_home = _subdir(tmp_path, "no-fallback/agent-home")
         no_agents_project = _subdir(tmp_path, "no-fallback/project")
-        (no_agents_home / "AGENTS.md").write_text("default workspace rules", encoding="utf-8")
+        (no_agents_home / "NANOBOT.md").write_text("default workspace rules", encoding="utf-8")
         no_fallback = ContextBuilder(no_agents_home).build_system_prompt(workspace=no_agents_project)
         assert "default workspace rules" not in no_fallback
 
@@ -153,7 +155,7 @@ class TestLoadBootstrapFiles:
         unmodified_dir = _subdir(tmp_path, "unmodified")
         sync_workspace_templates(unmodified_dir, silent=True)
         unmodified = ContextBuilder(unmodified_dir)._load_bootstrap_files()
-        assert "## AGENTS.md" not in unmodified
+        assert "## NANOBOT.md" not in unmodified
         assert "## USER.md" not in unmodified
         assert "## SOUL.md" in unmodified
 
@@ -259,7 +261,7 @@ class TestBuildSystemPrompt:
         builder = _builder(default_dir)
         prompt = builder.build_system_prompt()
         assert "## Runtime\n" in prompt
-        assert "## AGENTS.md" not in prompt
+        assert "## NANOBOT.md" not in prompt
         assert "[Archived Context Summary]" not in prompt
 
         default_identity = builder._get_identity()
@@ -292,7 +294,7 @@ class TestBuildSystemPrompt:
 
         # Bootstrap files and summary separated by section separator
         combined_dir = _subdir(tmp_path, "combined")
-        (combined_dir / "AGENTS.md").write_text("Be helpful and concise.", encoding="utf-8")
+        (combined_dir / "NANOBOT.md").write_text("Be helpful and concise.", encoding="utf-8")
         combined_builder = _builder(combined_dir)
         bootstrap_only = combined_builder.build_system_prompt()
         assert "Be helpful and concise." in bootstrap_only

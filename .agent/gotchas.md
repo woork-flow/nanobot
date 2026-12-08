@@ -14,7 +14,7 @@ Config `${VAR}` references are not shell-like default-value syntax. See the [con
 
 ## Prompt Templates
 
-The root `AGENTS.md` guides repository contributors; `nanobot/templates/AGENTS.md` is a workspace default. The [context builder](../nanobot/agent/context.py) skips unchanged bundled `AGENTS.md` and `USER.md` defaults; it does not walk ancestor directories for instructions.
+The root `AGENTS.md` guides repository contributors; `nanobot/templates/NANOBOT.md` is a workspace default. The [context builder](../nanobot/agent/context.py) skips unchanged bundled `NANOBOT.md` and `USER.md` defaults; it does not walk ancestor directories for instructions.
 
 Memory and session history become prompt inputs on replay. Bound and sanitize local media paths, tool-call echoes, and fallback dumps before persisting them so the model does not learn to repeat them.
 

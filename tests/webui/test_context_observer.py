@@ -152,7 +152,7 @@ async def test_non_read_results_keep_existing_graph(tmp_path, result, phase):
 
 async def test_prompt_rebuild_deduplicates_files_and_compaction_refreshes_sources(tmp_path):
     observer = ContextGraphObserver(None)
-    source = PromptSource(tmp_path / "AGENTS.md", "[Rules](rules.md)")
+    source = PromptSource(tmp_path / "NANOBOT.md", "[Rules](rules.md)")
     await observer.observe_prompt("chat", (source, source), {}, persistent=False)
     expected = graph_from_sources([source_receipt(source.path, source.content)])
     assert await observer.snapshot("chat", {}, persistent=False) == expected

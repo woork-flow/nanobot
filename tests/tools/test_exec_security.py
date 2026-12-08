@@ -135,6 +135,7 @@ def test_exec_internal_state_file_write_and_read_guard():
         "dd if=/dev/zero of=memory/history.jsonl",
         "sed -i 's/old/new/' history.jsonl",
         "echo x > .dream_cursor",
+        "echo disabled > .dream_policy",
         "cp /tmp/x memory/.dream_cursor",
     ]
     for command in blocked_commands:

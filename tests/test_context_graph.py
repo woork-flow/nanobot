@@ -128,10 +128,10 @@ def test_context_builder_system_defaults_and_explicit_skill_sources(tmp_path: Pa
     # Default bundled workspace templates remain discoverable with 0 tokens
     c2 = tmp_path / "defaults"
     (c2 / "memory").mkdir(parents=True)
-    for name in ("AGENTS.md", "USER.md", "memory/MEMORY.md"):
+    for name in ("NANOBOT.md", "USER.md", "memory/MEMORY.md"):
         (c2 / name).write_text(load_bundled_template(name), encoding="utf-8")
     nodes2 = graph_from_build(lambda: ContextBuilder(c2).build_messages([], "Hello"))["nodes"]
-    for name in ("AGENTS.md", "USER.md", "MEMORY.md"):
+    for name in ("NANOBOT.md", "USER.md", "MEMORY.md"):
         node = next(n for n in nodes2 if n["name"] == name)
         assert node["state"] == "discovered"
         assert node["tokens"] == 0

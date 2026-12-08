@@ -27,7 +27,7 @@ async def test_file_tools_treat_runtime_memory_state_as_read_only(tmp_path):
         patch = ApplyPatchTool(workspace=agent_workspace)
         token = bind_workspace_scope(build_workspace_scope(project, access_mode))
         try:
-            for name in ("history.jsonl", ".cursor", ".dream_cursor"):
+            for name in ("history.jsonl", ".cursor", ".dream_cursor", ".dream_policy"):
                 file = agent_workspace / "memory" / name
                 file.write_text("original runtime state", encoding="utf-8")
                 path = file.relative_to(project).as_posix() if project == agent_workspace else str(file)

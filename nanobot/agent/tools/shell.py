@@ -201,13 +201,12 @@ class ExecTool(Tool):
             r"\b(shutdown|reboot|poweroff)\b",
             r":\(\)\s*\{.*\};\s*:",
             # Block writes to nanobot internal state files (#2989).
-            # history.jsonl / .dream_cursor are managed by append_history();
-            # direct writes corrupt the cursor format and crash /dream.
-            r">>?\s*\S*(?:history\.jsonl|\.dream_cursor)",
-            r"\btee\b[^|;&<>]*(?:history\.jsonl|\.dream_cursor)",
-            r"\b(?:cp|mv)\b(?:\s+[^\s|;&<>]+)+\s+\S*(?:history\.jsonl|\.dream_cursor)",
-            r"\bdd\b[^|;&<>]*\bof=\S*(?:history\.jsonl|\.dream_cursor)",
-            r"\bsed\s+-i[^|;&<>]*(?:history\.jsonl|\.dream_cursor)",
+            # The memory journal and Dream state are owned by MemoryStore.
+            r">>?\s*\S*(?:history\.jsonl|\.dream_(?:cursor|policy))",
+            r"\btee\b[^|;&<>]*(?:history\.jsonl|\.dream_(?:cursor|policy))",
+            r"\b(?:cp|mv)\b(?:\s+[^\s|;&<>]+)+\s+\S*(?:history\.jsonl|\.dream_(?:cursor|policy))",
+            r"\bdd\b[^|;&<>]*\bof=\S*(?:history\.jsonl|\.dream_(?:cursor|policy))",
+            r"\bsed\s+-i[^|;&<>]*(?:history\.jsonl|\.dream_(?:cursor|policy))",
         ]
         self.allow_patterns = allow_patterns or []
         self.restrict_to_workspace = restrict_to_workspace

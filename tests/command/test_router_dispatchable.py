@@ -31,6 +31,8 @@ class TestIsDispatchableCommand:
             "/dream-prompt",
             "/goal",
             "/pairing",
+            "/git",
+            "/read",
         ):
             assert router.is_dispatchable_command(cmd), f"expected exact match: {cmd}"
 
@@ -43,6 +45,8 @@ class TestIsDispatchableCommand:
             "/goal migrate the database",
             "/pairing list",
             "/pairing approve CODE",
+            "/git commit message",
+            "/read NANOBOT.md",
             "/__shell pwd",
         ):
             assert router.is_dispatchable_command(cmd), f"expected prefix match: {cmd}"

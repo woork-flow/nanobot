@@ -134,7 +134,7 @@ const contextSnapshots: ContextSnapshot[] = [0, 1, 2].map((round) => ({
     nodes: [
       { path: "/workspace/MEMORY.md", name: "MEMORY.md", state: "loaded", tokens: 2100 },
       { path: "/workspace/SOUL.md", name: "SOUL.md", state: "loaded", tokens: 380 },
-      { path: "/workspace/AGENTS.md", name: "AGENTS.md", state: "loaded", tokens: 1400 },
+      { path: "/workspace/NANOBOT.md", name: "NANOBOT.md", state: "loaded", tokens: 1400 },
       { path: "/workspace/skills/nanobot-document/SKILL.md", name: "nanobot-document", state: "loaded", tokens: 550 },
       { path: "/workspace/skills/nanobot-document/references/architecture.md", name: "architecture.md", state: round ? "loaded" : "discovered", tokens: round * 1600 },
       { path: "/workspace/skills/nanobot-document/references/configuration.md", name: "configuration.md", state: "discovered", tokens: 0 },

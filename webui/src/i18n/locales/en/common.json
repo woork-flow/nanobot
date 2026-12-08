@@ -526,7 +526,7 @@
         },
         "agents_defaults_dream_enabled": {
           "label": "Memory consolidation",
-          "help": "Organize memory automatically; turning off keeps existing memories.\n\nAutomatically organize useful information from conversations. Turning this off keeps existing memories available."
+          "help": "Control scheduled and manual memory consolidation. Existing memories remain available when it is off."
         },
         "gateway_heartbeat_enabled": {
           "label": "Heartbeat",

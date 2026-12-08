@@ -27,6 +27,7 @@ from nanobot.command.spec import BuiltinCommandSpec
 from nanobot.command.spec import CommandLifecycle as CommandLifecycle
 from nanobot.command.status import status_lines
 from nanobot.command.user_shell import cmd_user_shell
+from nanobot.command.workspace import cmd_git, cmd_read
 from nanobot.providers.base import LLMUsage
 from nanobot.utils.cancellation import shield_and_drain
 from nanobot.utils.gitstore import GitStoreDirtyError
@@ -239,8 +240,17 @@ async def cmd_model(ctx: CommandContext) -> OutboundMessage:
     return command_reply(ctx.msg, "/model", *parts, switched_preset=switched_preset)
 
 
+def _dream_disabled(ctx: CommandContext, command: str) -> OutboundMessage | None:
+    if ctx.loop.dream_enabled:
+        return None
+    ctx.record_exchange = False
+    return command_reply(ctx.msg, command, line("dream.disabled"))
+
+
 async def cmd_dream(ctx: CommandContext) -> OutboundMessage:
     """Manually trigger a Dream consolidation run."""
+    if disabled := _dream_disabled(ctx, "/dream"):
+        return disabled
     import time
 
     loop = ctx.loop
@@ -289,6 +299,8 @@ def _workspace_prompt_reply(
 
 async def cmd_dream_prompt(ctx: CommandContext) -> OutboundMessage:
     """Show or set up the workspace Dream memory instructions."""
+    if disabled := _dream_disabled(ctx, "/dream-prompt"):
+        return disabled
     store = ctx.loop.context.memory
     return _workspace_prompt_reply(
         ctx, "dream", store.dream_prompt_file, store.default_dream_prompt, store.has_dream_prompt_override,
@@ -334,6 +346,8 @@ _DREAM_COMMIT_PREFIX = "dream:"
 
 async def cmd_dream_log(ctx: CommandContext) -> OutboundMessage:
     """Show the diff for the latest Dream commit, or for the requested SHA."""
+    if disabled := _dream_disabled(ctx, "/dream-log"):
+        return disabled
     store = ctx.loop.consolidator.store
     git = store.git
     if not git.is_initialized():
@@ -371,6 +385,8 @@ async def cmd_dream_log(ctx: CommandContext) -> OutboundMessage:
 
 async def cmd_dream_restore(ctx: CommandContext) -> OutboundMessage:
     """List recent Dream versions or revert the selected Dream change."""
+    if disabled := _dream_disabled(ctx, "/dream-restore"):
+        return disabled
     store = ctx.loop.consolidator.store
     git = store.git
     if not git.is_initialized():
@@ -528,6 +544,8 @@ _CORE_BINDINGS = (
     _binding("/evaluator-prompt", cmd_evaluator_prompt, "file-text", "[init]"),
     _binding("/skill", cmd_skill, "wrench"),
     _binding("/help", cmd_help, "circle-help"),
+    _binding("/git", cmd_git, "terminal", "[message]"),
+    _binding("/read", cmd_read, "file-text", "<filename>"),
     _binding("/pairing", cmd_pairing, "shield", "[list|approve <code>|deny <code>|revoke <user_id>]"),
 )
 CORE_COMMAND_SPECS = tuple(spec for spec, _ in _CORE_BINDINGS)

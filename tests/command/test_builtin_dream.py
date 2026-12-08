@@ -117,7 +117,7 @@ def _make_sessions(tmp_path) -> SessionManager:
 def _make_ctx(raw: str, git: _FakeGit, *, args: str = "", last_dream_cursor: int = 1) -> CommandContext:
     msg = InboundMessage(channel="cli", sender_id="u1", chat_id="direct", content=raw)
     store = _FakeStore(git, last_dream_cursor=last_dream_cursor)
-    loop = SimpleNamespace(consolidator=SimpleNamespace(store=store))
+    loop = SimpleNamespace(dream_enabled=True, consolidator=SimpleNamespace(store=store))
     return CommandContext(msg=msg, session=None, key=msg.session_key, raw=raw, args=args, loop=loop)
 
 
@@ -126,6 +126,7 @@ def _make_dream_ctx(tmp_path) -> tuple[CommandContext, _FakeBus]:
     store = _FakeStore(_FakeGit(initialized=False), dream_prompt_result=None)
     bus = _FakeBus()
     loop = SimpleNamespace(
+        dream_enabled=True,
         bus=bus,
         context=SimpleNamespace(memory=store, timezone="UTC"),
         sessions=_make_sessions(tmp_path),
@@ -136,7 +137,7 @@ def _make_dream_ctx(tmp_path) -> tuple[CommandContext, _FakeBus]:
 
 def _make_dream_prompt_ctx(tmp_path, raw: str = "/dream-prompt", args: str = "") -> CommandContext:
     msg = InboundMessage(channel="cli", sender_id="u1", chat_id="direct", content=raw)
-    loop = SimpleNamespace(context=SimpleNamespace(memory=MemoryStore(tmp_path)))
+    loop = SimpleNamespace(dream_enabled=True, context=SimpleNamespace(memory=MemoryStore(tmp_path)))
     return CommandContext(msg=msg, session=None, key=msg.session_key, raw=raw, args=args, loop=loop)
 
 
@@ -203,6 +204,7 @@ async def test_dream_no_history_internal_run_and_outcome_versioning(tmp_path) ->
 
     dream_runtime = object()
     run_loop = SimpleNamespace(
+        dream_enabled=True,
         bus=run_bus,
         context=SimpleNamespace(memory=store, timezone="UTC"),
         sessions=_make_sessions(run_dir),
@@ -452,7 +454,7 @@ async def test_dream_restore_preserves_uncommitted_memory(tmp_path) -> None:
             page.write_bytes(b"current\n")  # Only the index differs from HEAD.
 
         msg = InboundMessage(channel="cli", sender_id="u1", chat_id="direct", content=f"/dream-restore {sha}")
-        loop = SimpleNamespace(consolidator=SimpleNamespace(store=store))
+        loop = SimpleNamespace(dream_enabled=True, consolidator=SimpleNamespace(store=store))
         ctx = CommandContext(msg=msg, session=None, key=msg.session_key, raw=msg.content, args=sha, loop=loop)
         out = await cmd_dream_restore(ctx)
 
@@ -479,3 +481,27 @@ async def test_dream_restore_preserves_uncommitted_memory(tmp_path) -> None:
                 assert draft.read_bytes() == b"uncommitted draft\n"
             if dirty == "staged":
                 assert porcelain.get_tree_changes(str(case_dir))["modify"] == [b"memory/wiki/known.md"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("command", [
+    "/dream", "/dream-prompt", "/dream-prompt init", "/dream-log", "/dream-log HEAD",
+    "/dream-restore", "/dream-restore HEAD",
+])
+async def test_disabled_dream_rejects_commands_before_accessing_memory(command: str) -> None:
+    from nanobot.command.application import register_builtin_commands
+    from nanobot.command.router import CommandRouter
+
+    msg = InboundMessage(channel="cli", sender_id="u1", chat_id="direct", content=command)
+    ctx = CommandContext(
+        msg=msg, session=None, key=msg.session_key, raw=command, loop=SimpleNamespace(dream_enabled=False),
+    )
+    router = CommandRouter()
+    register_builtin_commands(router)
+
+    result = await router.dispatch(ctx)
+
+    assert isinstance(result, OutboundMessage)
+    assert "agents.defaults.dream.enabled = false" in message_text(result)
+    assert ctx.after_reply is None
+    assert not ctx.record_exchange

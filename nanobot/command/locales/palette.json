@@ -440,5 +440,57 @@
     "vi": "Đặt điều kiện gửi thông báo Heartbeat.",
     "id": "Atur kapan Heartbeat mengirim notifikasi.",
     "he": "קביעה מתי Heartbeat ישלח התראות."
+  },
+  "palette.git.title": {
+    "en": "Git sync",
+    "es": "Sincronizar Git",
+    "fr": "Synchronisation Git",
+    "he": "סנכרון Git",
+    "id": "Sinkronisasi Git",
+    "ja": "Git 同期",
+    "ko": "Git 동기화",
+    "pt-BR": "Sincronizar Git",
+    "vi": "Đồng bộ Git",
+    "zh-CN": "Git 同步",
+    "zh-TW": "Git 同步"
+  },
+  "palette.git.description": {
+    "en": "Commit the workspace, pull with rebase, then push.",
+    "es": "Confirma el espacio de trabajo, trae cambios con rebase y publica.",
+    "fr": "Valide l’espace de travail, récupère avec rebase puis pousse.",
+    "he": "שמירת שינויי סביבת העבודה ב-Git, משיכה עם rebase ואז דחיפה.",
+    "id": "Commit workspace, pull dengan rebase, lalu push.",
+    "ja": "ワークスペースをコミットし、rebase で取得してプッシュします。",
+    "ko": "워크스페이스를 커다하고 rebase로 가져온 뒤 푸시합니다.",
+    "pt-BR": "Faz commit do workspace, pull com rebase e push.",
+    "vi": "Commit thay đổi trong vùng làm việc, pull với rebase rồi push.",
+    "zh-CN": "提交工作区，以 rebase 方式拉取后推送。",
+    "zh-TW": "提交工作區，以 rebase 方式拉取後推送。"
+  },
+  "palette.read.title": {
+    "en": "Read Markdown file",
+    "es": "Leer archivo Markdown",
+    "fr": "Lire un fichier Markdown",
+    "he": "קריאת קובץ Markdown",
+    "id": "Baca berkas Markdown",
+    "ja": "Markdown ファイルを読む",
+    "ko": "Markdown 파일 읽기",
+    "pt-BR": "Ler arquivo Markdown",
+    "vi": "Đọc tệp Markdown",
+    "zh-CN": "读取 Markdown 文件",
+    "zh-TW": "讀取 Markdown 檔案"
+  },
+  "palette.read.description": {
+    "en": "Print the contents of a Markdown file from the workspace.",
+    "es": "Muestra un archivo Markdown del espacio de trabajo.",
+    "fr": "Affiche un fichier Markdown de l’espace de travail.",
+    "he": "הצגת קובץ Markdown מתוך סביבת העבודה.",
+    "id": "Menampilkan berkas Markdown dari workspace.",
+    "ja": "ワークスペースの Markdown ファイルを表示します。",
+    "ko": "워크스페이스의 Markdown 파일을 표시합니다.",
+    "pt-BR": "Mostra um arquivo Markdown do workspace.",
+    "vi": "Hiển thị tệp Markdown trong vùng làm việc.",
+    "zh-CN": "显示工作区内的 Markdown 文件。",
+    "zh-TW": "顯示工作區內的 Markdown 檔案。"
   }
 }
