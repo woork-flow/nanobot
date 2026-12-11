@@ -5,3 +5,7 @@ In the WebUI, present transient, blocking, disconnection, or recoverable errors 
 If the owning code or tests are unclear, use the [navigation index](.agent/navigation.md).
 
 Avoid unrelated formatting churn. Do not run `ruff format`.
+
+## Source-study branch (`main-note`)
+
+This branch is for studying the source, not changing its behavior. Keep learning notes in `docs-learn/`; source-code changes must be limited to explanatory comments, with no logic changes or refactoring. Keep the branch updated with changes from `main`. Do not commit or push unless explicitly asked.
